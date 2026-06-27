@@ -1,0 +1,35 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.pyc
+*.egg-info
+.eggs
+.pytest_cache
+
+# Models / Data (large files)
+*.gguf
+*.oabq.gguf
+*.bin
+*.safetensors
+models/
+checkpoints/
+feeds/
+calibration/
+
+# Build artifacts
+build/
+dist/
+*.so
+*.o
+*.a
+
+# IDE
+.vscode
+.idea
+*.swp
+
+# OS
+.DS_Store

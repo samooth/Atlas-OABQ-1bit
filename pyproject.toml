@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oabq-atlas"
+version = "0.10.0"
+description = "OABQ-1bit Quantization + Atlas Protocol for Distributed SAE-CT"
+readme = "README.md"
+license = {text = "CC0-1.0"}
+authors = [
+    {name = "Tomas Diaz", email = "tomas@bsv.direct"}
+]
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.0.0",
+    "numpy>=1.24.0",
+    "transformers>=4.30.0",
+]
+
+[project.optional-dependencies]
+sae = ["sae-lens>=2.0.0", "transformer-lens>=1.0.0"]
+llm = ["openai>=1.0.0"]
+all = ["sae-lens>=2.0.0", "transformer-lens>=1.0.0", "openai>=1.0.0"]
+
+[tool.setuptools.packages.find]
+include = ["oabq*"]
+
+[project.urls]
+Homepage = "https://github.com/atlas-protocol/atlas-sae-lens"
+Documentation = "https://github.com/atlas-protocol/atlas-sae-lens/docs"
+Repository = "https://github.com/atlas-protocol/atlas-sae-lens"

@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas Explorer — OABQ / Atlas Protocol</title>
+<style>
+:root {
+  --bg: #0a0e17; --bg-2: #111827; --bg-3: #1f2937;
+  --fg: #e2e8f0; --fg-2: #94a3b8; --fg-3: #64748b;
+  --accent: #38bdf8; --accent-2: #818cf8; --accent-3: #34d399;
+  --danger: #f87171; --warning: #fbbf24;
+  --border: #1e293b; --radius: 10px;
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", "Fira Code", monospace;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+[data-theme="light"] {
+  --bg: #f8fafc; --bg-2: #f1f5f9; --bg-3: #e2e8f0;
+  --fg: #0f172a; --fg-2: #475569; --fg-3: #94a3b8;
+  --border: #cbd5e1; --shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font); background: var(--bg); color: var(--fg);
+  line-height: 1.5; min-height: 100vh; overflow-x: hidden;
+}
+header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,14,23,0.85); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border); padding: 0.75rem 1rem;
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+}
+[data-theme="light"] header { background: rgba(248,250,252,0.85); }
+header .logo {
+  font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+header .logo span { color: var(--accent); }
+header nav { display: flex; gap: 0.25rem; flex: 1; overflow-x: auto; }
+header nav button {
+  background: none; border: none; color: var(--fg-2); font-size: 0.85rem;
+  padding: 0.4rem 0.8rem; border-radius: var(--radius); cursor: pointer;
+  white-space: nowrap; transition: 0.2s;
+}
+header nav button:hover, header nav button.active {
+  color: var(--fg); background: var(--bg-3);
+}
+header .actions { display: flex; gap: 0.5rem; align-items: center; }
+header .actions button {
+  background: var(--bg-3); border: 1px solid var(--border); color: var(--fg-2);
+  padding: 0.35rem 0.7rem; border-radius: var(--radius); font-size: 0.8rem;
+  cursor: pointer; transition: 0.2s;
+}
+header .actions button:hover { color: var(--fg); border-color: var(--accent); }
+header .search-wrap {
+  position: relative; flex: 1; min-width: 200px; max-width: 400px;
+}
+header .search-wrap input {
+  width: 100%; background: var(--bg-2); border: 1px solid var(--border);
+  color: var(--fg); padding: 0.4rem 0.8rem 0.4rem 2.2rem; border-radius: var(--radius);
+  font-size: 0.85rem; outline: none; transition: 0.2s;
+}
+header .search-wrap input:focus { border-color: var(--accent); }
+header .search-wrap svg {
+  position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%);
+  width: 14px; height: 14px; fill: var(--fg-3);
+}
+main { padding: 1rem; max-width: 1400px; margin: 0 auto; }
+.panel {
+  background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 1rem; margin-bottom: 1rem; box-shadow: var(--shadow);
+}
+.panel h2 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--fg); display: flex; align-items: center; gap: 0.5rem; }
+.panel h2 .badge { font-size: 0.7rem; background: var(--accent); color: var(--bg); padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: 700; }
+.grid-2 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 900px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+.grid-3 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 700px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+.stat-card {
+  background: var(--bg-3); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 1rem; display: flex; flex-direction: column; gap: 0.25rem;
+}
+.stat-card .label { font-size: 0.75rem; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.05em; }
+.stat-card .value { font-size: 1.5rem; font-weight: 700; font-family: var(--mono); color: var(--accent); }
+.stat-card .delta { font-size: 0.75rem; color: var(--accent-3); }
+.stat-card .delta.negative { color: var(--danger); }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+th { text-align: left; padding: 0.5rem 0.75rem; color: var(--fg-3); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg-2); z-index: 10; }
+td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); color: var(--fg-2); vertical-align: top; }
+tr:hover td { background: rgba(56,189,248,0.04); }
+.feature-id { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); cursor: pointer; }
+.feature-id:hover { text-decoration: underline; }
+.tag {
+  display: inline-block; font-size: 0.7rem; padding: 0.15rem 0.4rem; border-radius: 4px;
+  background: var(--bg-3); border: 1px solid var(--border); color: var(--fg-2); margin-right: 0.25rem; margin-bottom: 0.25rem;
+}
+.tag.validated { background: rgba(52,211,153,0.1); border-color: rgba(52,211,153,0.3); color: var(--accent-3); }
+.tag.pending { background: rgba(251,191,36,0.1); border-color: rgba(251,191,36,0.3); color: var(--warning); }
+.progress-bar { height: 4px; background: var(--bg-3); border-radius: 2px; overflow: hidden; margin-top: 0.25rem; }
+.progress-bar .fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
+#circuit-viz { width: 100%; height: 500px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); position: relative; overflow: hidden; }
+#circuit-viz svg { width: 100%; height: 100%; }
+.node circle { cursor: pointer; transition: r 0.2s, fill 0.2s; }
+.node text { font-family: var(--mono); font-size: 9px; fill: var(--fg-2); pointer-events: none; }
+.link { stroke-opacity: 0.4; transition: stroke-opacity 0.2s, stroke-width 0.2s; }
+.link:hover { stroke-opacity: 0.8; }
+.tooltip {
+  position: absolute; background: var(--bg-3); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 0.5rem 0.75rem; font-size: 0.78rem;
+  color: var(--fg); pointer-events: none; opacity: 0; transition: opacity 0.15s;
+  max-width: 280px; z-index: 50; box-shadow: var(--shadow);
+}
+.tooltip.visible { opacity: 1; }
+.controls { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.controls select, .controls input {
+  background: var(--bg-3); border: 1px solid var(--border); color: var(--fg);
+  padding: 0.35rem 0.6rem; border-radius: var(--radius); font-size: 0.8rem; outline: none;
+}
+.controls select:focus, .controls input:focus { border-color: var(--accent); }
+.btn {
+  background: var(--accent); color: var(--bg); border: none; padding: 0.4rem 0.8rem;
+  border-radius: var(--radius); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  transition: opacity 0.2s;
+}
+.btn:hover { opacity: 0.85; }
+.btn.secondary { background: var(--bg-3); color: var(--fg); border: 1px solid var(--border); }
+.context-preview {
+  font-size: 0.78rem; color: var(--fg-3); max-width: 300px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+.context-preview:hover { white-space: normal; overflow: visible; }
+.hidden { display: none !important; }
+footer { text-align: center; padding: 2rem 1rem; color: var(--fg-3); font-size: 0.75rem; border-top: 1px solid var(--border); margin-top: 2rem; }
+footer a { color: var(--accent); text-decoration: none; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+.live-indicator { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-3); animation: pulse 2s infinite; margin-right: 0.3rem; }
+</style>
+</head>
+<body data-theme="dark">
+
+<header>
+  <div class="logo"><span>◈</span> Atlas Explorer</div>
+  <nav id="main-nav">
+    <button class="active" data-view="dashboard">Dashboard</button>
+    <button data-view="features">Features</button>
+    <button data-view="circuits">Circuits</button>
+    <button data-view="nodes">Network</button>
+    <button data-view="benchmarks">Benchmarks</button>
+  </nav>
+  <div class="search-wrap">
+    <svg viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>
+    <input type="text" id="global-search" placeholder="Search features, circuits, layers..." autocomplete="off">
+  </div>
+  <div class="actions">
+    <button id="theme-toggle">◐</button>
+    <button id="load-demo">Load Demo Data</button>
+  </div>
+</header>
+
+<main>
+
+<!-- DASHBOARD -->
+<section id="view-dashboard">
+  <div class="grid-3">
+    <div class="stat-card">
+      <div class="label">Features Discovered</div>
+      <div class="value" id="stat-features">0</div>
+      <div class="delta">+1,247 this week</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Circuits Mapped</div>
+      <div class="value" id="stat-circuits">0</div>
+      <div class="delta">+89 this week</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Active Nodes</div>
+      <div class="value" id="stat-nodes">0</div>
+      <div class="delta"><span class="live-indicator"></span>Live</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Model Coverage</div>
+      <div class="value" id="stat-coverage">0%</div>
+      <div class="delta">Layer 20/40 mapped</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">BSV Block Height</div>
+      <div class="value" id="stat-block">0</div>
+      <div class="delta">Last: 2m ago</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Avg Compression</div>
+      <div class="value" id="stat-compression">0x</div>
+      <div class="delta">OABQ-1bit</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Recent Discoveries <span class="badge">Live</span></h2>
+    <div style="overflow-x:auto;">
+      <table id="recent-table">
+        <thead><tr><th>Time</th><th>Type</th><th>ID</th><th>Layer</th><th>Label</th><th>Confidence</th><th>Validator</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="view-features" class="hidden">
+  <div class="panel">
+    <div class="controls">
+      <select id="filter-layer"><option value="">All Layers</option></select>
+      <select id="filter-status">
+        <option value="">All Status</option>
+        <option value="validated">Validated</option>
+        <option value="pending">Pending</option>
+        <option value="dead">Dead</option>
+      </select>
+      <select id="filter-sort">
+        <option value="max_activation">Max Activation</option>
+        <option value="frequency">Frequency</option>
+        <option value="confidence">Confidence</option>
+      </select>
+      <input type="text" id="feature-search" placeholder="Search label or ID..." style="min-width:200px;">
+      <button class="btn" id="export-features">Export JSON</button>
+    </div>
+    <div style="overflow-x:auto; max-height: 70vh; overflow-y: auto;">
+      <table id="features-table">
+        <thead>
+          <tr>
+            <th>Feature ID</th><th>Layer</th><th>Label</th><th>Max Act</th>
+            <th>Frequency</th><th>Status</th><th>Top Context</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- CIRCUITS -->
+<section id="view-circuits" class="hidden">
+  <div class="grid-2">
+    <div class="panel" style="display:flex; flex-direction:column;">
+      <h2>Circuit Graph</h2>
+      <div class="controls">
+        <select id="circuit-select"><option value="">Select circuit...</option></select>
+        <button class="btn secondary" id="reset-zoom">Reset</button>
+        <button class="btn secondary" id="export-svg">Export SVG</button>
+      </div>
+      <div id="circuit-viz"></div>
+      <div class="tooltip" id="tooltip"></div>
+    </div>
+    <div class="panel">
+      <h2>Circuit Details</h2>
+      <div id="circuit-details" style="font-size:0.85rem; color:var(--fg-2);">
+        <p>Select a circuit to view details.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NETWORK -->
+<section id="view-nodes" class="hidden">
+  <div class="grid-2">
+    <div class="panel">
+      <h2>Atlas Network Nodes</h2>
+      <div style="overflow-x:auto;">
+        <table id="nodes-table">
+          <thead><tr><th>Node ID</th><th>Role</th><th>Reputation</th><th>Stake</th><th>Tasks</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Task Queue</h2>
+      <div style="overflow-x:auto;">
+        <table id="tasks-table">
+          <thead><tr><th>Task ID</th><th>Type</th><th>Layer</th><th>Reward</th><th>Status</th><th>Assignee</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENCHMARKS -->
+<section id="view-benchmarks" class="hidden">
+  <div class="panel">
+    <h2>OABQ-1bit Benchmarks</h2>
+    <div class="grid-3" id="benchmark-cards"></div>
+  </div>
+  <div class="panel">
+    <h2>VRAM Footprint (Qwen-AgentWorld-35B-A3B)</h2>
+    <div id="vram-bars" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Atlas Protocol v0.6 — OABQ-1bit / SAE-CT — <a href="https://github.com/atlas-protocol">GitHub</a> — CC0 1.0
+</footer>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script>
+// ============================================================
+// Atlas Explorer — Data & State
+// ============================================================
+const state = {
+  features: [],
+  circuits: [],
+  nodes: [],
+  tasks: [],
+  currentView: 'dashboard',
+  selectedCircuit: null,
+};
+
+// ============================================================
+// Mock Data Generator
+// ============================================================
+function generateDemoData() {
+  const layers = Array.from({length: 40}, (_, i) => i);
+  const labels = [
+    "Golden Gate Bridge", "Paris (city)", "Paris (celebrity)", "Python syntax",
+    "Multiplication", "Negation", "Question mark", "The Eiffel Tower",
+    "Code indentation", "Function call", "String literal", "Number token",
+    "Biology term", "Chemistry element", "Physics formula", "Historical date",
+    "Emotion: joy", "Emotion: anger", "Deception pattern", "Refusal pattern",
+  ];
+
+  // Generate features
+  state.features = [];
+  for (let layer of layers) {
+    const numFeatures = 50 + Math.floor(Math.random() * 150);
+    for (let i = 0; i < numFeatures; i++) {
+      const idx = layer * 10000 + i;
+      const maxAct = Math.random() * 20 + 0.1;
+      const freq = Math.random() * 0.01;
+      const isDead = freq < 0.0001 || maxAct < 0.5;
+      const isValidated = !isDead && Math.random() > 0.7;
+      state.features.push({
+        feature_id: `layer_${layer}_feature_${idx}`,
+        layer_id: layer,
+        feature_index: idx,
+        auto_label: isDead ? null : labels[Math.floor(Math.random() * labels.length)],
+        auto_label_confidence: Math.random() * 0.4 + 0.5,
+        max_activation: maxAct,
+        mean_activation: maxAct * 0.1,
+        activation_frequency: freq,
+        causally_validated: isValidated,
+        validation_score: isValidated ? Math.random() * 0.5 + 0.3 : 0,
+        top_contexts: [
+          {context: `The ${labels[Math.floor(Math.random()*labels.length)]} is located in...`, activation: maxAct * 0.9},
+          {context: `When analyzing ${labels[Math.floor(Math.random()*labels.length)]}, we observe...`, activation: maxAct * 0.7},
+        ],
+      });
+    }
+  }
+
+  // Generate circuits
+  state.circuits = [];
+  const behaviors = [
+    {desc: "Paris is capital of France", layers: [10, 15, 20]},
+    {desc: "2 + 2 = 4", layers: [5, 10, 15]},
+    {desc: "Python function definition", layers: [8, 12, 18]},
+    {desc: "Emotion: joy expression", layers: [12, 18, 25]},
+    {desc: "Deception detection", layers: [15, 22, 30]},
+    {desc: "Historical date recall", layers: [10, 16, 24]},
+  ];
+  for (let b of behaviors) {
+    const nodes = new Set();
+    const edges = [];
+    for (let i = 0; i < b.layers.length - 1; i++) {
+      const srcLayer = b.layers[i];
+      const tgtLayer = b.layers[i+1];
+      const numEdges = 3 + Math.floor(Math.random() * 5);
+      for (let e = 0; e < numEdges; e++) {
+        const srcIdx = Math.floor(Math.random() * 100);
+        const tgtIdx = Math.floor(Math.random() * 100);
+        const src = `layer_${srcLayer}_feature_${srcLayer*10000+srcIdx}`;
+        const tgt = `layer_${tgtLayer}_feature_${tgtLayer*10000+tgtIdx}`;
+        nodes.add(src); nodes.add(tgt);
+        edges.push({source: src, target: tgt, causal_effect: Math.random() * 0.6 + 0.2, mechanism: "residual"});
+      }
+    }
+    state.circuits.push({
+      circuit_id: `circuit_${b.desc.toLowerCase().replace(/\s+/g, '_').slice(0,20)}_${Math.floor(Math.random()*10000)}`,
+      behavior_description: b.desc,
+      nodes: Array.from(nodes),
+      edges: edges,
+      completeness_score: Math.random() * 0.3 + 0.5,
+      specificity_score: Math.random() * 0.2 + 0.7,
+      source_layers: b.layers.slice(0, -1),
+      target_layers: b.layers.slice(1),
+    });
+  }
+
+  // Generate nodes
+  state.nodes = [
+    {node_id: 'sae_worker_1', roles: ['sae_worker'], reputation: 94.5, stake: 50000, tasks: 142, status: 'online'},
+    {node_id: 'sae_worker_2', roles: ['sae_worker'], reputation: 87.2, stake: 50000, tasks: 98, status: 'online'},
+    {node_id: 'tracer_1', roles: ['tracer_worker'], reputation: 91.0, stake: 50000, tasks: 67, status: 'online'},
+    {node_id: 'validator_1', roles: ['validator'], reputation: 96.3, stake: 10000, tasks: 234, status: 'online'},
+    {node_id: 'validator_2', roles: ['validator'], reputation: 88.7, stake: 10000, tasks: 189, status: 'online'},
+    {node_id: 'validator_3', roles: ['validator'], reputation: 92.1, stake: 10000, tasks: 201, status: 'busy'},
+    {node_id: 'archivist_1', roles: ['archivist'], reputation: 85.0, stake: 20000, tasks: 0, status: 'online'},
+    {node_id: 'labeler_1', roles: ['labeler'], reputation: 78.5, stake: 5000, tasks: 456, status: 'online'},
+  ];
+
+  // Generate tasks
+  state.tasks = [];
+  const taskTypes = ['sae_train', 'causal_trace', 'label', 'validate'];
+  for (let i = 0; i < 20; i++) {
+    state.tasks.push({
+      task_id: `task_${Math.random().toString(36).slice(2, 10)}`,
+      task_type: taskTypes[Math.floor(Math.random() * taskTypes.length)],
+      target: {layer_id: Math.floor(Math.random() * 40)},
+      reward_sats: 50000 + Math.floor(Math.random() * 100000),
+      status: ['pending', 'assigned', 'completed', 'validated'][Math.floor(Math.random() * 4)],
+      assignee: Math.random() > 0.5 ? state.nodes[Math.floor(Math.random() * state.nodes.length)].node_id : null,
+    });
+  }
+
+  updateStats();
+  renderAll();
+}
+
+// ============================================================
+// Stats
+// ============================================================
+function updateStats() {
+  document.getElementById('stat-features').textContent = state.features.length.toLocaleString();
+  document.getElementById('stat-circuits').textContent = state.circuits.length;
+  document.getElementById('stat-nodes').textContent = state.nodes.filter(n => n.status === 'online').length;
+  const validated = state.features.filter(f => f.causally_validated).length;
+  document.getElementById('stat-coverage').textContent = Math.round(validated / state.features.length * 100) + '%';
+  document.getElementById('stat-block').textContent = (850000 + Math.floor(Math.random() * 100)).toLocaleString();
+  document.getElementById('stat-compression').textContent = '5.3x';
+}
+
+// ============================================================
+// Navigation
+// ============================================================
+document.getElementById('main-nav').addEventListener('click', e => {
+  if (e.target.tagName === 'BUTTON') {
+    document.querySelectorAll('#main-nav button').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+    document.getElementById('view-' + e.target.dataset.view).classList.remove('hidden');
+    state.currentView = e.target.dataset.view;
+    if (state.currentView === 'circuits') renderCircuitViz();
+  }
+});
+
+// ============================================================
+// Theme Toggle
+// ============================================================
+document.getElementById('theme-toggle').addEventListener('click', () => {
+  const body = document.body;
+  const isDark = body.getAttribute('data-theme') === 'dark';
+  body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+});
+
+// ============================================================
+// Dashboard
+// ============================================================
+function renderRecent() {
+  const tbody = document.querySelector('#recent-table tbody');
+  const recent = state.features.slice(-10).reverse();
+  tbody.innerHTML = recent.map(f => `
+    <tr>
+      <td>${new Date(Date.now() - Math.random()*86400000).toLocaleTimeString()}</td>
+      <td>Feature</td>
+      <td class="feature-id">${f.feature_id}</td>
+      <td>${f.layer_id}</td>
+      <td>${f.auto_label || 'Unlabeled'}</td>
+      <td>${f.auto_label_confidence?.toFixed(2) || '-'}</td>
+      <td>${f.causally_validated ? '✓' : '○'}</td>
+    </tr>
+  `).join('');
+}
+
+// ============================================================
+// Features Table
+// ============================================================
+function renderFeatures() {
+  const layerSelect = document.getElementById('filter-layer');
+  if (layerSelect.children.length <= 1) {
+    const layers = [...new Set(state.features.map(f => f.layer_id))].sort((a,b)=>a-b);
+    layers.forEach(l => {
+      const opt = document.createElement('option');
+      opt.value = l; opt.textContent = `Layer ${l}`;
+      layerSelect.appendChild(opt);
+    });
+  }
+
+  const status = document.getElementById('filter-status').value;
+  const sort = document.getElementById('filter-sort').value;
+  const search = document.getElementById('feature-search').value.toLowerCase();
+  const layer = document.getElementById('filter-layer').value;
+
+  let filtered = state.features.filter(f => {
+    if (layer && f.layer_id != layer) return false;
+    if (status === 'validated' && !f.causally_validated) return false;
+    if (status === 'pending' && f.causally_validated) return false;
+    if (status === 'dead' && f.activation_frequency > 0.0001) return false;
+    if (search && !f.feature_id.toLowerCase().includes(search) && !(f.auto_label && f.auto_label.toLowerCase().includes(search))) return false;
+    return true;
+  });
+
+  filtered.sort((a, b) => b[sort] - a[sort]);
+  filtered = filtered.slice(0, 500); // Limit for performance
+
+  const tbody = document.querySelector('#features-table tbody');
+  tbody.innerHTML = filtered.map(f => `
+    <tr>
+      <td class="feature-id" data-id="${f.feature_id}">${f.feature_id}</td>
+      <td>${f.layer_id}</td>
+      <td>${f.auto_label || '<span style="color:var(--fg-3)">Unlabeled</span>'}</td>
+      <td>${f.max_activation.toFixed(2)}</td>
+      <td>${(f.activation_frequency * 100).toFixed(3)}%</td>
+      <td>
+        ${f.causally_validated ? '<span class="tag validated">Validated</span>' : '<span class="tag pending">Pending</span>'}
+      </td>
+      <td><div class="context-preview" title="${f.top_contexts?.[0]?.context || ''}">${f.top_contexts?.[0]?.context || '-'}</div></td>
+    </tr>
+  `).join('');
+}
+
+['filter-layer', 'filter-status', 'filter-sort', 'feature-search'].forEach(id => {
+  document.getElementById(id).addEventListener('change', renderFeatures);
+  document.getElementById(id).addEventListener('input', renderFeatures);
+});
+
+// ============================================================
+// Circuit Visualization (D3.js)
+// ============================================================
+function renderCircuitViz() {
+  const select = document.getElementById('circuit-select');
+  if (select.children.length <= 1) {
+    state.circuits.forEach((c, i) => {
+      const opt = document.createElement('option');
+      opt.value = i; opt.textContent = c.behavior_description;
+      select.appendChild(opt);
+    });
+  }
+
+  const idx = select.value !== '' ? parseInt(select.value) : 0;
+  const circuit = state.circuits[idx];
+  state.selectedCircuit = circuit;
+
+  // Build node list
+  const nodeMap = new Map();
+  circuit.nodes.forEach((n, i) => {
+    const layer = parseInt(n.split('_')[1]);
+    nodeMap.set(n, {id: n, layer: layer, index: i});
+  });
+
+  const nodes = Array.from(nodeMap.values());
+  const links = circuit.edges.map(e => ({
+    source: nodeMap.get(e.source),
+    target: nodeMap.get(e.target),
+    value: e.causal_effect,
+  })).filter(l => l.source && l.target);
+
+  const container = document.getElementById('circuit-viz');
+  container.innerHTML = '';
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+
+  const svg = d3.select('#circuit-viz').append('svg')
+    .attr('width', width).attr('height', height);
+
+  const layers = [...new Set(nodes.map(n => n.layer))].sort((a,b)=>a-b);
+  const layerWidth = width / (layers.length + 1);
+  const nodeSpacing = height / (Math.max(...layers.map(l => nodes.filter(n=>n.layer===l).length)) + 2);
+
+  // Position nodes by layer
+  nodes.forEach(n => {
+    const layerIdx = layers.indexOf(n.layer);
+    const sameLayer = nodes.filter(x => x.layer === n.layer);
+    const idxInLayer = sameLayer.indexOf(n);
+    n.x = (layerIdx + 1) * layerWidth;
+    n.y = (idxInLayer + 1) * (height / (sameLayer.length + 1));
+  });
+
+  // Draw links
+  svg.selectAll('.link')
+    .data(links)
+    .enter().append('line')
+    .attr('class', 'link')
+    .attr('x1', d => d.source.x)
+    .attr('y1', d => d.source.y)
+    .attr('x2', d => d.target.x)
+    .attr('y2', d => d.target.y)
+    .attr('stroke', '#38bdf8')
+    .attr('stroke-width', d => d.value * 3)
+    .on('mouseover', function(e, d) {
+      d3.select(this).attr('stroke', '#fbbf24').attr('stroke-opacity', 1);
+      showTooltip(e, `Effect: ${d.value.toFixed(2)}\n${d.source.id} → ${d.target.id}`);
+    })
+    .on('mouseout', function() {
+      d3.select(this).attr('stroke', '#38bdf8').attr('stroke-opacity', 0.4);
+      hideTooltip();
+    });
+
+  // Draw nodes
+  const nodeGroups = svg.selectAll('.node')
+    .data(nodes)
+    .enter().append('g')
+    .attr('class', 'node')
+    .attr('transform', d => `translate(${d.x},${d.y})`)
+    .call(d3.drag().on('drag', function(e, d) {
+      d.x = e.x; d.y = e.y;
+      d3.select(this).attr('transform', `translate(${d.x},${d.y})`);
+      svg.selectAll('.link')
+        .filter(l => l.source.id === d.id || l.target.id === d.id)
+        .attr('x1', l => l.source.x).attr('y1', l => l.source.y)
+        .attr('x2', l => l.target.x).attr('y2', l => l.target.y);
+    }));
+
+  nodeGroups.append('circle')
+    .attr('r', 6)
+    .attr('fill', d => d.layer % 2 === 0 ? '#38bdf8' : '#818cf8')
+    .attr('stroke', 'var(--bg-2)')
+    .attr('stroke-width', 2)
+    .on('mouseover', function(e, d) {
+      d3.select(this).attr('r', 9);
+      showTooltip(e, d.id);
+    })
+    .on('mouseout', function() {
+      d3.select(this).attr('r', 6);
+      hideTooltip();
+    });
+
+  nodeGroups.append('text')
+    .attr('dx', 10)
+    .attr('dy', 3)
+    .text(d => d.id.split('_').slice(2).join('_'));
+
+  // Layer labels
+  layers.forEach((l, i) => {
+    svg.append('text')
+      .attr('x', (i + 1) * layerWidth)
+      .attr('y', 20)
+      .attr('text-anchor', 'middle')
+      .attr('fill', 'var(--fg-3)')
+      .attr('font-size', '11px')
+      .attr('font-weight', '600')
+      .text(`Layer ${l}`);
+  });
+
+  // Circuit details
+  document.getElementById('circuit-details').innerHTML = `
+    <p><strong>ID:</strong> ${circuit.circuit_id}</p>
+    <p><strong>Behavior:</strong> ${circuit.behavior_description}</p>
+    <p><strong>Nodes:</strong> ${circuit.nodes.length}</p>
+    <p><strong>Edges:</strong> ${circuit.edges.length}</p>
+    <p><strong>Completeness:</strong> ${(circuit.completeness_score * 100).toFixed(1)}%</p>
+    <p><strong>Specificity:</strong> ${(circuit.specificity_score * 100).toFixed(1)}%</p>
+    <p><strong>Layers:</strong> ${circuit.source_layers.join(' → ')} → ${circuit.target_layers.slice(-1)}</p>
+    <div style="margin-top:0.75rem;">
+      <strong>Top Edges:</strong>
+      ${circuit.edges.sort((a,b)=>b.causal_effect-a.causal_effect).slice(0,5).map(e=>`
+        <div style="margin:0.25rem 0; font-size:0.78rem;">
+          <span class="tag">${e.causal_effect.toFixed(2)}</span>
+          ${e.source.split('_').slice(2).join('_')} → ${e.target.split('_').slice(2).join('_')}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+const tooltip = document.getElementById('tooltip');
+function showTooltip(e, text) {
+  tooltip.innerHTML = text.replace(/\n/g, '<br>');
+  tooltip.style.left = (e.pageX + 12) + 'px';
+  tooltip.style.top = (e.pageY + 12) + 'px';
+  tooltip.classList.add('visible');
+}
+function hideTooltip() { tooltip.classList.remove('visible'); }
+
+document.getElementById('circuit-select').addEventListener('change', renderCircuitViz);
+document.getElementById('reset-zoom').addEventListener('click', renderCircuitViz);
+document.getElementById('export-svg').addEventListener('click', () => {
+  const svg = document.querySelector('#circuit-viz svg');
+  if (!svg) return;
+  const blob = new Blob([svg.outerHTML], {type: 'image/svg+xml'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `circuit_${state.selectedCircuit?.circuit_id || 'export'}.svg`;
+  a.click(); URL.revokeObjectURL(url);
+});
+
+// ============================================================
+// Network / Nodes
+// ============================================================
+function renderNodes() {
+  document.querySelector('#nodes-table tbody').innerHTML = state.nodes.map(n => `
+    <tr>
+      <td class="feature-id">${n.node_id}</td>
+      <td>${n.roles.join(', ')}</td>
+      <td>${n.reputation.toFixed(1)}</td>
+      <td>${n.stake.toLocaleString()} sats</td>
+      <td>${n.tasks}</td>
+      <td><span class="tag ${n.status === 'online' ? 'validated' : 'pending'}">${n.status}</span></td>
+    </tr>
+  `).join('');
+
+  document.querySelector('#tasks-table tbody').innerHTML = state.tasks.map(t => `
+    <tr>
+      <td class="feature-id">${t.task_id}</td>
+      <td>${t.task_type}</td>
+      <td>${t.target.layer_id}</td>
+      <td>${t.reward_sats.toLocaleString()}</td>
+      <td><span class="tag ${t.status === 'validated' ? 'validated' : t.status === 'completed' ? 'validated' : 'pending'}">${t.status}</span></td>
+      <td>${t.assignee || '-'}</td>
+    </tr>
+  `).join('');
+}
+
+// ============================================================
+// Benchmarks
+// ============================================================
+function renderBenchmarks() {
+  const benchmarks = [
+    {label: 'Quantization Speed', value: '1.2M', unit: 'params/s', delta: '+12%'},
+    {label: 'GEMV Throughput', value: '45.2', unit: 'GFLOP/s', delta: '+8%'},
+    {label: 'GGUF Encode', value: '234', unit: 'ms', delta: '-5%'},
+    {label: 'Perplexity (Wiki)', value: '8.34', unit: 'PPL', delta: '+0.12'},
+    {label: 'Perplexity (C4)', value: '10.89', unit: 'PPL', delta: '+0.34'},
+    {label: 'MMLU Score', value: '72.4', unit: '%', delta: '-1.2'},
+  ];
+  document.getElementById('benchmark-cards').innerHTML = benchmarks.map(b => `
+    <div class="stat-card">
+      <div class="label">${b.label}</div>
+      <div class="value">${b.value}<span style="font-size:0.9rem; color:var(--fg-3);"> ${b.unit}</span></div>
+      <div class="delta ${b.delta.startsWith('-') ? 'negative' : ''}">${b.delta} vs FP16</div>
+    </div>
+  `).join('');
+
+  const vram = [
+    {name: 'PQ Embeddings + LM Head', gb: 1.0, color: '#38bdf8'},
+    {name: 'FP16 Router', gb: 0.04, color: '#818cf8'},
+    {name: 'FP8 Salient', gb: 1.79, color: '#34d399'},
+    {name: 'Ternary Shared Expert', gb: 0.03, color: '#fbbf24'},
+    {name: 'Binary 1-bit g128', gb: 4.37, color: '#f87171'},
+    {name: 'Overhead + Activations', gb: 5.08, color: '#94a3b8'},
+  ];
+  const total = vram.reduce((s, v) => s + v.gb, 0);
+  document.getElementById('vram-bars').innerHTML = vram.map(v => `
+    <div style="display:flex; align-items:center; gap:0.75rem;">
+      <div style="width:180px; font-size:0.78rem; color:var(--fg-2); text-align:right; flex-shrink:0;">${v.name}</div>
+      <div class="progress-bar" style="flex:1; height:18px;">
+        <div class="fill" style="width:${(v.gb/total*100).toFixed(1)}%; background:${v.color};"></div>
+      </div>
+      <div style="width:60px; font-size:0.78rem; font-family:var(--mono); color:var(--fg);">${v.gb.toFixed(2)} GB</div>
+    </div>
+  `).join('') + `
+    <div style="display:flex; align-items:center; gap:0.75rem; margin-top:0.5rem; padding-top:0.5rem; border-top:1px solid var(--border);">
+      <div style="width:180px; font-size:0.78rem; color:var(--fg); text-align:right; flex-shrink:0; font-weight:600;">TOTAL</div>
+      <div class="progress-bar" style="flex:1; height:18px;">
+        <div class="fill" style="width:100%; background:var(--accent);"></div>
+      </div>
+      <div style="width:60px; font-size:0.85rem; font-family:var(--mono); color:var(--accent); font-weight:700;">${total.toFixed(2)} GB</div>
+    </div>
+    <div style="text-align:center; margin-top:0.5rem; font-size:0.75rem; color:var(--fg-3);">
+      RTX 4090 (24 GB) — Free: ${(24-total).toFixed(2)} GB — 1M context viable
+    </div>
+  `;
+}
+
+// ============================================================
+// Global Search
+// ============================================================
+document.getElementById('global-search').addEventListener('input', e => {
+  const q = e.target.value.toLowerCase();
+  if (!q) return;
+  // Switch to features view and filter
+  document.querySelector('[data-view="features"]').click();
+  document.getElementById('feature-search').value = q;
+  renderFeatures();
+});
+
+// ============================================================
+// Export
+// ============================================================
+document.getElementById('export-features').addEventListener('click', () => {
+  const data = state.features.slice(0, 1000).map(f => ({
+    feature_id: f.feature_id, layer: f.layer_id, label: f.auto_label,
+    max_activation: f.max_activation, frequency: f.activation_frequency,
+    validated: f.causally_validated,
+  }));
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'atlas_features.json'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+// ============================================================
+// Render All
+// ============================================================
+function renderAll() {
+  renderRecent();
+  renderFeatures();
+  renderNodes();
+  renderBenchmarks();
+}
+
+// ============================================================
+// Init
+// ============================================================
+document.getElementById('load-demo').addEventListener('click', generateDemoData);
+
+// Auto-load demo on first visit
+if (!localStorage.getItem('atlas-demo-loaded')) {
+  generateDemoData();
+  localStorage.setItem('atlas-demo-loaded', '1');
+} else if (state.features.length === 0) {
+  generateDemoData();
+}
+
+renderAll();
+</script>
+</body>
+</html>

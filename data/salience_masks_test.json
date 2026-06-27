@@ -1,0 +1,519 @@
+{
+  "config": {
+    "target_sparsity": 0.92,
+    "use_layer_adaptive": true,
+    "gradient_method": "magnitude"
+  },
+  "layers": {
+    "layers.0.q_proj": {
+      "stats": {
+        "layer_type": "attention_qkv",
+        "target_sparsity": 0.9,
+        "actual_sparsity": 0.0999908447265625,
+        "salient_count": 58983,
+        "total_count": 65536,
+        "threshold": 0.006117194890975952,
+        "salience_mean": 0.031166408210992813,
+        "salience_max": 0.0624985471367836
+      },
+      "mask_shape": [
+        256,
+        256
+      ],
+      "mask_density": 0.9000091552734375
+    },
+    "layers.0.k_proj": {
+      "stats": {
+        "layer_type": "attention_qkv",
+        "target_sparsity": 0.9,
+        "actual_sparsity": 0.0999908447265625,
+        "salient_count": 58983,
+        "total_count": 65536,
+        "threshold": 0.006271176040172577,
+        "salience_mean": 0.03130614757537842,
+        "salience_max": 0.06249944865703583
+      },
+      "mask_shape": [
+        256,
+        256
+      ],
+      "mask_density": 0.9000091552734375
+    },
+    "layers.0.v_proj": {
+      "stats": {
+        "layer_type": "attention_qkv",
+        "target_sparsity": 0.9,
+        "actual_sparsity": 0.0999908447265625,
+        "salient_count": 58983,
+        "total_count": 65536,
+        "threshold": 0.006241694092750549,
+        "salience_mean": 0.031310878694057465,
+        "salience_max": 0.06249994784593582
+      },
+      "mask_shape": [
+        256,
+        256
+      ],
+      "mask_density": 0.9000091552734375
+    },
+    "layers.0.o_proj": {
+      "stats": {
+        "layer_type": "attention_o_proj",
+        "target_sparsity": 0.7,
+        "actual_sparsity": 0.29998779296875,
+        "salient_count": 45876,
+        "total_count": 65536,
+        "threshold": 0.018650859594345093,
+        "salience_mean": 0.031238660216331482,
+        "salience_max": 0.06249912828207016
+      },
+      "mask_shape": [
+        256,
+        256
+      ],
+      "mask_density": 0.70001220703125
+    },
+    "layers.0.gate_proj": {
+      "stats": {
+        "layer_type": "router",
+        "target_sparsity": 0.0,
+        "actual_sparsity": 0.0,
+        "salient_count": 262144,
+        "total_count": 262144,
+        "threshold": 0.06249963492155075,
+        "salience_mean": 0.03123055025935173,
+        "salience_max": 0.062499694526195526
+      },
+      "mask_shape": [
+        1024,
+        256
+      ],
+      "mask_density": 1.0
+    },
+    "layers.0.up_proj": {
+      "stats": {
+        "layer_type": "ffn_up_down",
+        "target_sparsity": 0.95,
+        "actual_sparsity": 0.049999237060546875,
+        "salient_count": 249037,
+        "total_count": 262144,
+        "threshold": 0.0031478628516197205,
+        "salience_mean": 0.03128627687692642,
+        "salience_max": 0.062499843537807465
+      },
+      "mask_shape": [
+        1024,
+        256
+      ],
+      "mask_density": 0.9500007629394531
+    },
+    "layers.0.down_proj": {
+      "stats": {
+        "layer_type": "ffn_up_down",
+        "target_sparsity": 0.95,
+        "actual_sparsity": 0.049999237060546875,
+        "salient_count": 249037,
+        "total_count": 262144,
+        "threshold": 0.0015779361128807068,
+        "salience_mean": 0.015642454847693443,
+        "salience_max": 0.03124990686774254
+      },
+      "mask_shape": [
+        256,
+        1024
+      ],
+      "mask_density": 0.9500007629394531
+    },
+    "layers.1.q_proj": {
+      "stats": {
+        "layer_type": "attention_qkv",
+        "target_sparsity": 0.9,
+        "actual_sparsity": 0.0999908447265625,
+        "salient_count": 58983,
+        "total_count": 65536,
+        "threshold": 0.006220676004886627,
+        "salience_mean": 0.031241903081536293,
+        "salience_max": 0.06249953806400299
+      },
+      "mask_shape": [
+        256,
+        256
+      ],
+      "mask_density": 0.9000091552734375
+    },
+    "layers.1.k_proj": {
+      "stats": {
+        "layer_type": "attention_qkv",
+        "target_sparsity": 0.9,
+        "actual_sparsity": 0.0999908447265625,
+        "salient_count": 58983,
+        "total_count": 65536,
+        "threshold": 0.006269402801990509,
+        "salience_mean": 0.03129618987441063,
+        "salience_max": 0.062499307096004486
+      },
+      "mask_shape": [
+        256,
+        256
+      ],
+      "mask_density": 0.9000091552734375
+    },
+    "layers.1.v_proj": {
+      "stats": {
+        "layer_type": "attention_qkv",
+        "target_sparsity": 0.9,
+        "actual_sparsity": 0.0999908447265625,
+        "salient_count": 58983,
+        "total_count": 65536,
+        "threshold": 0.006164424121379852,
+        "salience_mean": 0.03112584725022316,
+        "salience_max": 0.062499500811100006
+      },
+      "mask_shape": [
+        256,
+        256
+      ],
+      "mask_density": 0.9000091552734375
+    },
+    "layers.1.o_proj": {
+      "stats": {
+        "layer_type": "attention_o_proj",
+        "target_sparsity": 0.7,
+        "actual_sparsity": 0.29998779296875,
+        "salient_count": 45876,
+        "total_count": 65536,
+        "threshold": 0.01856140047311783,
+        "salience_mean": 0.031140683218836784,
+        "salience_max": 0.062499113380908966
+      },
+      "mask_shape": [
+        256,
+        256
+      ],
+      "mask_density": 0.70001220703125
+    },
+    "layers.1.gate_proj": {
+      "stats": {
+        "layer_type": "router",
+        "target_sparsity": 0.0,
+        "actual_sparsity": 0.0,
+        "salient_count": 262144,
+        "total_count": 262144,
+        "threshold": 0.062499888241291046,
+        "salience_mean": 0.031208530068397522,
+        "salience_max": 0.062499962747097015
+      },
+      "mask_shape": [
+        1024,
+        256
+      ],
+      "mask_density": 1.0
+    },
+    "layers.1.up_proj": {
+      "stats": {
+        "layer_type": "ffn_up_down",
+        "target_sparsity": 0.95,
+        "actual_sparsity": 0.049999237060546875,
+        "salient_count": 249037,
+        "total_count": 262144,
+        "threshold": 0.003163456916809082,
+        "salience_mean": 0.03123456984758377,
+        "salience_max": 0.06249987334012985
+      },
+      "mask_shape": [
+        1024,
+        256
+      ],
+      "mask_density": 0.9500007629394531
+    },
+    "layers.1.down_proj": {
+      "stats": {
+        "layer_type": "ffn_up_down",
+        "target_sparsity": 0.95,
+        "actual_sparsity": 0.049999237060546875,
+        "salient_count": 249037,
+        "total_count": 262144,
+        "threshold": 0.0015703551471233368,
+        "salience_mean": 0.015608536079525948,
+        "salience_max": 0.031249787658452988
+      },
+      "mask_shape": [
+        256,
+        1024
+      ],
+      "mask_density": 0.9500007629394531
+    },
+    "layers.2.q_proj": {
+      "stats": {
+        "layer_type": "attention_qkv",
+        "target_sparsity": 0.9,
+        "actual_sparsity": 0.0999908447265625,
+        "salient_count": 58983,
+        "total_count": 65536,
+        "threshold": 0.006200358271598816,
+        "salience_mean": 0.03119923546910286,
+        "salience_max": 0.06249849498271942
+      },
+      "mask_shape": [
+        256,
+        256
+      ],
+      "mask_density": 0.9000091552734375
+    },
+    "layers.2.k_proj": {
+      "stats": {
+        "layer_type": "attention_qkv",
+        "target_sparsity": 0.9,
+        "actual_sparsity": 0.0999908447265625,
+        "salient_count": 58983,
+        "total_count": 65536,
+        "threshold": 0.006117790937423706,
+        "salience_mean": 0.03125809133052826,
+        "salience_max": 0.062499284744262695
+      },
+      "mask_shape": [
+        256,
+        256
+      ],
+      "mask_density": 0.9000091552734375
+    },
+    "layers.2.v_proj": {
+      "stats": {
+        "layer_type": "attention_qkv",
+        "target_sparsity": 0.9,
+        "actual_sparsity": 0.0999908447265625,
+        "salient_count": 58983,
+        "total_count": 65536,
+        "threshold": 0.006350710988044739,
+        "salience_mean": 0.03128873556852341,
+        "salience_max": 0.062499381601810455
+      },
+      "mask_shape": [
+        256,
+        256
+      ],
+      "mask_density": 0.9000091552734375
+    },
+    "layers.2.o_proj": {
+      "stats": {
+        "layer_type": "attention_o_proj",
+        "target_sparsity": 0.7,
+        "actual_sparsity": 0.29998779296875,
+        "salient_count": 45876,
+        "total_count": 65536,
+        "threshold": 0.018817931413650513,
+        "salience_mean": 0.03126451000571251,
+        "salience_max": 0.06249947100877762
+      },
+      "mask_shape": [
+        256,
+        256
+      ],
+      "mask_density": 0.70001220703125
+    },
+    "layers.2.gate_proj": {
+      "stats": {
+        "layer_type": "router",
+        "target_sparsity": 0.0,
+        "actual_sparsity": 0.0,
+        "salient_count": 262144,
+        "total_count": 262144,
+        "threshold": 0.062499307096004486,
+        "salience_mean": 0.031195897608995438,
+        "salience_max": 0.06249956041574478
+      },
+      "mask_shape": [
+        1024,
+        256
+      ],
+      "mask_density": 1.0
+    },
+    "layers.2.up_proj": {
+      "stats": {
+        "layer_type": "ffn_up_down",
+        "target_sparsity": 0.95,
+        "actual_sparsity": 0.049999237060546875,
+        "salient_count": 249037,
+        "total_count": 262144,
+        "threshold": 0.0031004920601844788,
+        "salience_mean": 0.031239492818713188,
+        "salience_max": 0.06249985843896866
+      },
+      "mask_shape": [
+        1024,
+        256
+      ],
+      "mask_density": 0.9500007629394531
+    },
+    "layers.2.down_proj": {
+      "stats": {
+        "layer_type": "ffn_up_down",
+        "target_sparsity": 0.95,
+        "actual_sparsity": 0.049999237060546875,
+        "salient_count": 249037,
+        "total_count": 262144,
+        "threshold": 0.00156325101852417,
+        "salience_mean": 0.015622766688466072,
+        "salience_max": 0.0312499962747097
+      },
+      "mask_shape": [
+        256,
+        1024
+      ],
+      "mask_density": 0.9500007629394531
+    },
+    "layers.3.q_proj": {
+      "stats": {
+        "layer_type": "attention_qkv",
+        "target_sparsity": 0.9,
+        "actual_sparsity": 0.0999908447265625,
+        "salient_count": 58983,
+        "total_count": 65536,
+        "threshold": 0.006158739328384399,
+        "salience_mean": 0.031231319531798363,
+        "salience_max": 0.06249987334012985
+      },
+      "mask_shape": [
+        256,
+        256
+      ],
+      "mask_density": 0.9000091552734375
+    },
+    "layers.3.k_proj": {
+      "stats": {
+        "layer_type": "attention_qkv",
+        "target_sparsity": 0.9,
+        "actual_sparsity": 0.0999908447265625,
+        "salient_count": 58983,
+        "total_count": 65536,
+        "threshold": 0.006077148020267487,
+        "salience_mean": 0.031188320368528366,
+        "salience_max": 0.062499843537807465
+      },
+      "mask_shape": [
+        256,
+        256
+      ],
+      "mask_density": 0.9000091552734375
+    },
+    "layers.3.v_proj": {
+      "stats": {
+        "layer_type": "attention_qkv",
+        "target_sparsity": 0.9,
+        "actual_sparsity": 0.0999908447265625,
+        "salient_count": 58983,
+        "total_count": 65536,
+        "threshold": 0.00619138777256012,
+        "salience_mean": 0.03135331720113754,
+        "salience_max": 0.0624997541308403
+      },
+      "mask_shape": [
+        256,
+        256
+      ],
+      "mask_density": 0.9000091552734375
+    },
+    "layers.3.o_proj": {
+      "stats": {
+        "layer_type": "attention_o_proj",
+        "target_sparsity": 0.7,
+        "actual_sparsity": 0.29998779296875,
+        "salient_count": 45876,
+        "total_count": 65536,
+        "threshold": 0.018824443221092224,
+        "salience_mean": 0.03125148266553879,
+        "salience_max": 0.06249824911355972
+      },
+      "mask_shape": [
+        256,
+        256
+      ],
+      "mask_density": 0.70001220703125
+    },
+    "layers.3.gate_proj": {
+      "stats": {
+        "layer_type": "router",
+        "target_sparsity": 0.0,
+        "actual_sparsity": 0.0,
+        "salient_count": 262144,
+        "total_count": 262144,
+        "threshold": 0.062499888241291046,
+        "salience_mean": 0.031287290155887604,
+        "salience_max": 0.06249991059303284
+      },
+      "mask_shape": [
+        1024,
+        256
+      ],
+      "mask_density": 1.0
+    },
+    "layers.3.up_proj": {
+      "stats": {
+        "layer_type": "ffn_up_down",
+        "target_sparsity": 0.95,
+        "actual_sparsity": 0.049999237060546875,
+        "salient_count": 249037,
+        "total_count": 262144,
+        "threshold": 0.0031963735818862915,
+        "salience_mean": 0.031225726008415222,
+        "salience_max": 0.06249995529651642
+      },
+      "mask_shape": [
+        1024,
+        256
+      ],
+      "mask_density": 0.9500007629394531
+    },
+    "layers.3.down_proj": {
+      "stats": {
+        "layer_type": "ffn_up_down",
+        "target_sparsity": 0.95,
+        "actual_sparsity": 0.049999237060546875,
+        "salient_count": 249037,
+        "total_count": 262144,
+        "threshold": 0.0015840157866477966,
+        "salience_mean": 0.015676474198698997,
+        "salience_max": 0.031249966472387314
+      },
+      "mask_shape": [
+        256,
+        1024
+      ],
+      "mask_density": 0.9500007629394531
+    },
+    "lm_head": {
+      "stats": {
+        "layer_type": "lm_head",
+        "target_sparsity": 0.0,
+        "actual_sparsity": 0.0,
+        "salient_count": 256000,
+        "total_count": 256000,
+        "threshold": 0.06249994784593582,
+        "salience_mean": 0.031180748715996742,
+        "salience_max": 0.06249997019767761
+      },
+      "mask_shape": [
+        1000,
+        256
+      ],
+      "mask_density": 1.0
+    },
+    "router": {
+      "stats": {
+        "layer_type": "router",
+        "target_sparsity": 0.0,
+        "actual_sparsity": 0.0,
+        "salient_count": 2048,
+        "total_count": 2048,
+        "threshold": 0.06243192404508591,
+        "salience_mean": 0.03165297210216522,
+        "salience_max": 0.06245914846658707
+      },
+      "mask_shape": [
+        8,
+        256
+      ],
+      "mask_density": 1.0
+    }
+  }
+}
